@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>RoomMatch — Find your right fit</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f4f6fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .topbar { background: #172554; color: white; }
+    .topbar-inner { max-width: 1160px; margin: auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { color: white; text-decoration: none; font-size: 1.15rem; font-weight: 800; letter-spacing: -.03em; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav button { color: #dbeafe; background: transparent; border: 0; padding: 9px 12px; border-radius: 8px; cursor: pointer; }
+    nav button:hover, nav button[aria-current="page"] { color: white; background: #ffffff20; }
+    main { max-width: 1160px; margin: 30px auto; padding: 0 24px 48px; }
+    .hero { border-radius: 18px; padding: 30px; color: white; background: linear-gradient(120deg, #1d4ed8, #4338ca); margin-bottom: 22px; }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4vw, 2.45rem); letter-spacing: -.04em; }
+    .hero p { color: #e0e7ff; margin: 0; max-width: 650px; line-height: 1.6; }
+    .notice { padding: 13px 16px; border-radius: 10px; margin: 0 0 18px; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+    .notice.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .notice.success { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .card { background: white; border: 1px solid #e6eaf2; border-radius: 14px; padding: 22px; margin-bottom: 18px; box-shadow: 0 5px 20px #1725540a; }
+    .card h2 { margin: 0 0 18px; font-size: 1.25rem; }
+    .card h3 { margin: 20px 0 10px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+    .muted { color: #64748b; font-size: .92rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    label { display: grid; gap: 7px; color: #334155; font-size: .9rem; font-weight: 650; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; color: #172033; background: white; }
+    input:focus, select:focus { outline: 3px solid #bfdbfe; border-color: #3b82f6; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+    .primary, .secondary, .text-button { border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-weight: 700; }
+    .primary { color: white; background: #1d4ed8; }
+    .primary:hover { background: #1e40af; }
+    .secondary { color: #1e3a8a; background: #dbeafe; }
+    .secondary:hover { background: #bfdbfe; }
+    .text-button { color: #1d4ed8; background: transparent; padding: 6px 0; }
+    .text-button:hover { text-decoration: underline; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #e8edf4; white-space: nowrap; }
+    th { color: #475569; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; background: #f8fafc; }
+    td { font-size: .9rem; }
+    .empty { color: #64748b; padding: 24px 10px; text-align: center; }
+    .pill { display: inline-block; border-radius: 99px; padding: 4px 9px; font-size: .78rem; font-weight: 700; background: #eef2ff; color: #3730a3; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .stat { min-width: 140px; padding: 14px 16px; border: 1px solid #e6eaf2; border-radius: 12px; background: white; }
+    .stat strong { display: block; font-size: 1.35rem; }
+    .stat span { color: #64748b; font-size: .83rem; }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+    [hidden] { display: none !important; }
+    footer { color: #64748b; text-align: center; font-size: .82rem; padding: 0 20px 30px; }
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 15px 16px; align-items: flex-start; flex-direction: column; }
+      nav { width: 100%; }
+      nav button { padding: 8px; }
+      main { margin-top: 18px; padding: 0 14px 30px; }
+      .hero, .card { padding: 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-view-link="students">RoomMatch</a>
+      <nav aria-label="Main navigation">
+        <button type="button" data-view-link="students" aria-current="page">Students</button>
+        <button type="button" data-view-link="register">Register</button>
+        <button type="button" data-view-link="rooms">Room assignments</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Find your right fit.</h1>
+      <p>Discover compatible roommates from everyday living habits, and keep room assignments organized in one place.</p>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <section id="view-students" data-view>
+      <div class="stats">
+        <div class="stat"><strong id="student-count">0</strong><span>Registered students</span></div>
+        <div class="stat"><strong id="room-count">0</strong><span>Rooms assigned</span></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div><h2 style="margin:0">Students</h2><span class="muted">Search profiles and view roommate matches.</span></div>
+          <label style="min-width:min(100%, 300px)">Search
+            <input id="student-search" type="search" placeholder="Registration no., name, or department">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Registration no.</th><th>Name</th><th>Gender</th><th>Department</th><th>Year</th><th>Sleep</th><th>Clean</th><th>Noise</th><th>Study</th><th>Diet</th><th>Action</th></tr></thead>
+            <tbody id="student-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button id="previous-page" class="text-button" type="button">← Previous</button>
+          <span id="page-label" class="muted"></span>
+          <button id="next-page" class="text-button" type="button">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-register" data-view hidden>
+      <div class="card">
+        <h2>Register a student</h2>
+        <p class="muted">Add a profile to include it in roommate matching.</p>
+        <form id="register-form">
+          <div class="form-grid">
+            <label>Registration number<input name="reg_no" required maxlength="40" autocomplete="off"></label>
+            <label>Full name<input name="name" required maxlength="100" autocomplete="name"></label>
+            <label>Gender
+              <select name="gender" required><option value="">Select gender</option><option value="M">Male</option><option value="F">Female</option></select>
+            </label>
+            <label>Department<input name="dept" required maxlength="40" value="CSE"></label>
+            <label>Year of study<input name="year" type="number" min="1" max="5" value="1" required></label>
+            <label>Sleep schedule
+              <select name="sleep"><option value="EARLY">Early bird</option><option value="MODERATE" selected>Moderate</option><option value="NIGHT">Night owl</option></select>
+            </label>
+            <label>Cleanliness (1–5)<input name="cleanliness" type="number" min="1" max="5" value="3" required></label>
+            <label>Noise tolerance (1–5)<input name="noise" type="number" min="1" max="5" value="3" required></label>
+            <label>Study environment
+              <select name="study"><option value="SILENT">Silent</option><option value="MODERATE">Moderate</option><option value="MUSIC">Music</option></select>
+            </label>
+            <label>Diet
+              <select name="diet"><option value="VEG">Vegetarian</option><option value="NON_VEG">Non-vegetarian</option><option value="ANY" selected>Any</option></select>
+            </label>
+          </div>
+          <div class="actions"><button class="primary" type="submit">Register and find matches</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-matches" data-view hidden>
+      <div class="card">
+        <div class="toolbar">
+          <div><h2 id="matches-heading" style="margin:0">Roommate matches</h2><span id="matches-subtitle" class="muted"></span></div>
+          <button class="secondary" type="button" data-view-link="students">← Back to students</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Registration no.</th><th>Name</th><th>Department</th><th>Year</th><th>Match</th><th>Rating</th><th>Tier</th></tr></thead>
+            <tbody id="match-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-rooms" data-view hidden>
+      <div class="card">
+        <h2>Room assignments</h2>
+        <p class="muted">Automatically pair unassigned students by gender and compatibility, or assign a room manually.</p>
+        <div class="actions" style="margin-top:0">
+          <button id="auto-assign" class="primary" type="button">Auto-assign rooms</button>
+        </div>
+        <form id="manual-assign-form" class="actions">
+          <label>Registration number<input name="reg_no" required placeholder="e.g. 26BCE10001"></label>
+          <label>Room number<input name="room_no" required placeholder="e.g. R204"></label>
+          <button class="secondary" type="submit">Assign room</button>
+        </form>
+        <h3>Current assignments</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Room</th><th>Registration no.</th><th>Name</th><th>Gender</th><th>Department</th><th>Year</th></tr></thead>
+            <tbody id="room-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>RoomMatch GitHub Pages edition · Data is saved only in this browser.</footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "roommatch.github-pages.v1";
+      const PAGE_SIZE = 20;
+      const weights = [0.30, 0.25, 0.20, 0.15, 0.10];
+      let state = { students: {}, assignments: {} };
+      let page = 1;
+      let currentView = "students";
+
+      const byId = (id) => document.getElementById(id);
+      const notice = byId("notice");
+
+      function showNotice(message, kind = "") {
+        notice.textContent = message;
+        notice.className = `notice ${kind}`.trim();
+        notice.hidden = false;
+      }
+
+      function hideNotice() {
+        notice.hidden = true;
+        notice.textContent = "";
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function readState() {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved === null) return { students: {}, assignments: {} };
+        const parsed = JSON.parse(saved);
+        if (!parsed || typeof parsed !== "object" || !parsed.students || !parsed.assignments
+            || typeof parsed.students !== "object" || typeof parsed.assignments !== "object") {
+          throw new Error("Saved RoomMatch data has an invalid format. Clear this site's browser storage to start over.");
+        }
+        return parsed;
+      }
+
+      function saveState(nextState) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+          state = nextState;
+          hideNotice();
+          return true;
+        } catch (error) {
+          showNotice(`Could not save data in this browser: ${error.message}`, "error");
+          return false;
+        }
+      }
+
+      function scoreHabits(a, b) {
+        const sleep = a.sleep === b.sleep ? 100 : (a.sleep === "MODERATE" || b.sleep === "MODERATE" ? 75 : 20);
+        const cleanliness = Math.max(0, 100 - Math.abs(a.cleanliness - b.cleanliness) * 25);
+        const noise = Math.max(0, 100 - Math.abs(a.noise - b.noise) * 25);
+        const study = a.study === b.study ? 100 : (a.study === "MODERATE" || b.study === "MODERATE" ? 75 : 25);
+        const diet = a.diet === b.diet || a.diet === "ANY" || b.diet === "ANY" ? 100 : 65;
+        const dimensions = [sleep, cleanliness, noise, study, diet];
+        const overall = Math.round(dimensions.reduce((sum, value, i) => sum + value * weights[i], 0) * 100) / 100;
+        let tier = "LOW";
+        if (overall >= 90) tier = "EXCELLENT";
+        else if (overall >= 75) tier = "GOOD";
+        else if (overall >= 50) tier = "MODERATE";
+        else if (overall >= 35) tier = "FAIR";
+        return { overall, rating: Math.round(overall / 20 * 10) / 10, tier };
+      }
+
+      function listStudents() {
+        return Object.values(state.students);
+      }
+
+      function showView(name) {
+        currentView = name;
+        document.querySelectorAll("[data-view]").forEach((section) => {
+          section.hidden = section.id !== `view-${name}`;
+        });
+        document.querySelectorAll("[data-view-link]").forEach((button) => {
+          if (button.tagName === "BUTTON") {
+            if (button.dataset.viewLink === name) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+          }
+        });
+        if (name === "students") renderStudents();
+        if (name === "rooms") renderRooms();
+      }
+
+      function renderStudents() {
+        const query = byId("student-search").value.trim().toLowerCase();
+        const filtered = listStudents()
+          .filter((student) => [student.reg_no, student.name, student.dept].some((value) => value.toLowerCase().includes(query)))
+          .sort((a, b) => a.reg_no.localeCompare(b.reg_no));
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        page = Math.min(page, totalPages);
+        const start = (page - 1) * PAGE_SIZE;
+        const visible = filtered.slice(start, start + PAGE_SIZE);
+        byId("student-count").textContent = String(listStudents().length);
+        byId("room-count").textContent = String(new Set(Object.values(state.assignments)).size);
+        byId("student-rows").innerHTML = visible.length ? visible.map((student) => `
+          <tr>
+            <td>${escapeHtml(student.reg_no)}</td><td>${escapeHtml(student.name)}</td><td>${escapeHtml(student.gender)}</td>
+            <td>${escapeHtml(student.dept)}</td><td>${student.year}</td><td>${escapeHtml(student.sleep)}</td>
+            <td>${student.cleanliness}</td><td>${student.noise}</td><td>${escapeHtml(student.study)}</td><td>${escapeHtml(student.diet)}</td>
+            <td><button class="text-button" type="button" data-match-reg="${escapeHtml(student.reg_no)}">View matches</button></td>
+          </tr>`).join("") : `<tr><td class="empty" colspan="11">${query ? "No students match your search." : "No students registered yet. Add a profile to get started."}</td></tr>`;
+        byId("page-label").textContent = `Page ${page} of ${totalPages}`;
+        byId("previous-page").disabled = page <= 1;
+        byId("next-page").disabled = page >= totalPages;
+      }
+
+      function renderMatches(regNo) {
+        const target = state.students[regNo];
+        if (!target) {
+          showNotice(`Student "${regNo}" was not found.`, "error");
+          showView("students");
+          return;
+        }
+        byId("matches-heading").textContent = `Matches for ${target.name} (${target.reg_no})`;
+        byId("matches-subtitle").textContent = `${target.dept} · Year ${target.year} · ${target.gender}`;
+        const matches = listStudents()
+          .filter((student) => student.reg_no !== target.reg_no && student.gender === target.gender)
+          .map((student) => ({ student, ...scoreHabits(target, student) }))
+          .sort((a, b) => b.overall - a.overall)
+          .slice(0, 10);
+        byId("match-rows").innerHTML = matches.length ? matches.map((match, index) => `
+          <tr><td>${index + 1}</td><td>${escapeHtml(match.student.reg_no)}</td><td>${escapeHtml(match.student.name)}</td>
+          <td>${escapeHtml(match.student.dept)}</td><td>${match.student.year}</td><td>${match.overall}%</td>
+          <td>${match.rating}/5.0</td><td><span class="pill">${match.tier}</span></td></tr>`).join("")
+          : `<tr><td class="empty" colspan="8">No eligible matches found. Matching is limited to students of the same gender.</td></tr>`;
+        showView("matches");
+      }
+
+      function renderRooms() {
+        const assignments = Object.entries(state.assignments)
+          .filter(([regNo, room]) => state.students[regNo] && typeof room === "string")
+          .sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
+        byId("room-rows").innerHTML = assignments.length ? assignments.map(([regNo, room]) => {
+          const student = state.students[regNo];
+          return `<tr><td>${escapeHtml(room)}</td><td>${escapeHtml(regNo)}</td><td>${escapeHtml(student.name)}</td>
+            <td>${escapeHtml(student.gender)}</td><td>${escapeHtml(student.dept)}</td><td>${student.year}</td></tr>`;
+        }).join("") : `<tr><td class="empty" colspan="6">No room assignments yet.</td></tr>`;
+      }
+
+      function getNextRoomNumber(assignments) {
+        const highest = Object.values(assignments).reduce((max, room) => {
+          const match = /^R(\d+)$/i.exec(room);
+          return match ? Math.max(max, Number(match[1])) : max;
+        }, 100);
+        return highest + 1;
+      }
+
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("[data-view-link]");
+        if (link) {
+          event.preventDefault();
+          showView(link.dataset.viewLink);
+          return;
+        }
+        const matchButton = event.target.closest("[data-match-reg]");
+        if (matchButton) renderMatches(matchButton.dataset.matchReg);
+      });
+
+      byId("student-search").addEventListener("input", () => { page = 1; renderStudents(); });
+      byId("previous-page").addEventListener("click", () => { page -= 1; renderStudents(); });
+      byId("next-page").addEventListener("click", () => { page += 1; renderStudents(); });
+
+      byId("register-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity()) return;
+        const values = new FormData(form);
+        const regNo = String(values.get("reg_no")).trim().toUpperCase();
+        if (state.students[regNo]) {
+          showNotice(`Registration number "${regNo}" is already registered.`, "error");
+          return;
+        }
+        const student = {
+          reg_no: regNo,
+          name: String(values.get("name")).trim(),
+          gender: String(values.get("gender")),
+          dept: String(values.get("dept")).trim().toUpperCase(),
+          year: Number(values.get("year")),
+          sleep: String(values.get("sleep")),
+          cleanliness: Number(values.get("cleanliness")),
+          noise: Number(values.get("noise")),
+          study: String(values.get("study")),
+          diet: String(values.get("diet"))
+        };
+        if (!student.name || !student.dept || student.year < 1 || student.year > 5
+            || student.cleanliness < 1 || student.cleanliness > 5 || student.noise < 1 || student.noise > 5) {
+          showNotice("Please enter valid student details.", "error");
+          return;
+        }
+        const nextState = { ...state, students: { ...state.students, [regNo]: student } };
+        if (saveState(nextState)) {
+          form.reset();
+          form.elements.dept.value = "CSE";
+          form.elements.year.value = "1";
+          form.elements.sleep.value = "MODERATE";
+          form.elements.cleanliness.value = "3";
+          form.elements.noise.value = "3";
+          form.elements.study.value = "SILENT";
+          form.elements.diet.value = "ANY";
+          showNotice(`Student "${regNo}" registered successfully.`, "success");
+          renderMatches(regNo);
+        }
+      });
+
+      byId("manual-assign-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity()) return;
+        const values = new FormData(form);
+        const regNo = String(values.get("reg_no")).trim().toUpperCase();
+        const room = String(values.get("room_no")).trim().toUpperCase();
+        if (!state.students[regNo]) {
+          showNotice(`Student "${regNo}" was not found.`, "error");
+          return;
+        }
+        if (!room) {
+          showNotice("Room number cannot be empty.", "error");
+          return;
+        }
+        const nextState = { ...state, assignments: { ...state.assignments, [regNo]: room } };
+        if (saveState(nextState)) {
+          form.reset();
+          renderRooms();
+          renderStudents();
+          showNotice(`Assigned ${regNo} to room ${room}.`, "success");
+        }
+      });
+
+      byId("auto-assign").addEventListener("click", () => {
+        const grouped = { M: [], F: [] };
+        for (const student of listStudents()) {
+          if (!state.assignments[student.reg_no] && grouped[student.gender]) grouped[student.gender].push(student);
+        }
+        const assignments = { ...state.assignments };
+        let roomNumber = getNextRoomNumber(assignments);
+        let assigned = 0;
+        for (const gender of ["M", "F"]) {
+          const pool = [...grouped[gender]];
+          while (pool.length) {
+            const first = pool.shift();
+            if (!pool.length) {
+              assignments[first.reg_no] = `R${roomNumber++}`;
+              assigned += 1;
+              continue;
+            }
+            let bestIndex = 0;
+            let bestScore = -1;
+            pool.forEach((candidate, index) => {
+              const score = scoreHabits(first, candidate).overall;
+              if (score > bestScore) { bestScore = score; bestIndex = index; }
+            });
+            const [second] = pool.splice(bestIndex, 1);
+            const room = `R${roomNumber++}`;
+            assignments[first.reg_no] = room;
+            assignments[second.reg_no] = room;
+            assigned += 2;
+          }
+        }
+        if (assigned === 0) {
+          showNotice("There are no unassigned students to place.", "error");
+          return;
+        }
+        if (saveState({ ...state, assignments })) {
+          renderRooms();
+          renderStudents();
+          showNotice(`Auto-assigned ${assigned} student${assigned === 1 ? "" : "s"} to rooms.`, "success");
+        }
+      });
+
+      try {
+        state = readState();
+        renderStudents();
+        showView("students");
+      } catch (error) {
+        showNotice(`Could not load RoomMatch data: ${error.message}`, "error");
+        document.querySelectorAll("button, input, select").forEach((control) => { control.disabled = true; });
+      }
+    })();
+  </script>
+</body>
+</html>

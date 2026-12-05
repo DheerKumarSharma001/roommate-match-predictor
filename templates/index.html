@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 <div class="card">
+  <h2>Students</h2>
   <form method="get" action="{{ url_for('index') }}">
     <input type="text" name="q" value="{{ query }}" placeholder="Search by reg no, name, dept" style="width: 320px;"/>
     <button type="submit">Search</button>
@@ -15,18 +16,12 @@
     <tbody>
       {% for s in students %}
       <tr>
-        <td>{{ s.reg_no }}</td>
-        <td>{{ s.name }}</td>
-        <td>{{ s.gender }}</td>
-        <td>{{ s.dept }}</td>
-        <td>{{ s.year }}</td>
-        <td>{{ s.sleep }}</td>
-        <td>{{ s.cleanliness }}</td>
-        <td>{{ s.noise }}</td>
-        <td>{{ s.study }}</td>
-        <td>{{ s.diet }}</td>
+        <td>{{ s.reg_no }}</td><td>{{ s.name }}</td><td>{{ s.gender }}</td><td>{{ s.dept }}</td><td>{{ s.year }}</td>
+        <td>{{ s.sleep }}</td><td>{{ s.cleanliness }}</td><td>{{ s.noise }}</td><td>{{ s.study }}</td><td>{{ s.diet }}</td>
         <td><a href="{{ url_for('matches', reg_no=s.reg_no) }}">View Matches</a></td>
       </tr>
+      {% else %}
+      <tr><td colspan="11">No students found.</td></tr>
       {% endfor %}
     </tbody>
   </table>
