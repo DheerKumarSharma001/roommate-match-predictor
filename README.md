@@ -1,43 +1,29 @@
-# 🏠 RoomMatch UI + DBMS Edition
+# RoomMatch
 
-RoomMatch is now a **web UI application** with **SQLite DBMS-backed storage** for handling larger student datasets and room assignment workflows.
+RoomMatch includes a static website that can be hosted on GitHub Pages, plus a Flask/SQLite version for local or server hosting.
 
-## ✅ What's new
+## GitHub Pages
 
-- Migrated from terminal-only CLI flow to a Flask-powered UI.
-- Added SQLite schema with indexed student records.
-- Added scalable student listing with search + pagination.
-- Added roommate match pages powered by the existing compatibility engine.
-- Added room management features:
-  - automatic room assignment
-  - manual room assignment
-- Kept core matching math and existing compatibility tests.
+GitHub Pages only serves static files; it cannot run Flask or SQLite. The root `index.html` is a self-contained browser app that provides student registration, roommate matching, and room assignments. It saves data in the current browser's local storage, so data is not shared with other visitors, browsers, or devices.
 
-## 📁 Project Structure
+To publish it:
 
-```text
-roommate-match-predictor/
-├── app.py                  # Flask UI routes and controllers
-├── dbms.py                 # SQLite schema + data/room assignment operations
-├── matcher.py              # Matching and scoring logic (NumPy based)
-├── templates/              # HTML templates for UI pages
-├── main.py                 # App entrypoint
-├── test_system.py          # Existing compatibility logic tests
-├── test_dbms.py            # New DBMS and assignment feature tests
-├── roommatch.db            # SQLite DB (auto-created at runtime)
-└── requirements.txt
-```
+1. Push this repository to GitHub.
+2. In **Settings → Pages**, choose **GitHub Actions** as the build and deployment source.
+3. Push to the `main` branch (or run the **Deploy GitHub Pages** workflow manually). The workflow publishes only `index.html`.
 
-## 🚀 Run the Website (Live Python Server)
+The static website runs entirely in each visitor's browser; it does not use or expose the Flask database.
+
+## Run the Flask/SQLite version
 
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
 
-Then open: `http://127.0.0.1:8000`
+Open `http://127.0.0.1:8000`. This version stores student profiles and room assignments in SQLite.
 
-### Environment variables (for deployment)
+### Environment variables
 
 - `HOST` (default: `0.0.0.0` in `main.py`)
 - `PORT` (default: `8000`)
@@ -50,19 +36,12 @@ Example:
 HOST=0.0.0.0 PORT=8080 ROOMMATCH_SECRET_KEY="your-secret" python main.py
 ```
 
-### WSGI entrypoint
+The WSGI entrypoint is `wsgi.py` (`application`).
 
-Use `wsgi.py` (`application`) if your platform needs a WSGI module path.
-
-## 🧪 Run tests
+## Tests
 
 ```bash
 python -m unittest test_system.py test_dbms.py
 ```
 
-## 🗄️ DBMS Highlights
-
-- `students` table for profile + habit data.
-- `room_assignments` table for room allocation.
-- Indexes on `gender`, `dept`, `year`, and `room_no`.
-- Query-level pagination (`LIMIT/OFFSET`) for large datasets.
+The SQLite database has indexed student and room-assignment tables and supports search, pagination, matching, and automatic/manual room assignment.
